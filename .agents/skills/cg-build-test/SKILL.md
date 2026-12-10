@@ -36,12 +36,19 @@ Sempre mantenha testes automatizados para:
 4. **Projeções:** verificar que raios ortográficos são paralelos a `-w` e raios oblíquos seguem o ângulo/fator configurado.
 5. **Stress Test de Memória (Headless):** renderizar 200 frames consecutivos alterando câmera/transformações sob `-fsanitize=address,undefined` e confirmar **0 leaks**.
 
-## 4. Dependências no Manjaro / Arch Linux
+## 4. Dependências no Linux
 
-No ambiente atual, `g++`, `make`, `gtest` e `mesa` já estão instalados. Para compilar com GLFW:
-```bash
-sudo pacman -S glfw
-```
+- **Manjaro / Arch Linux:**
+  ```bash
+  sudo pacman -S gcc make glfw gtest mesa
+  ```
+- **Ubuntu / Debian (incluindo WSL2 com WSLg):**
+  ```bash
+  sudo apt update && sudo apt install -y g++ make libglfw3-dev libgl1-mesa-dev libgtest-dev
+  ```
+- **Bibliotecas *vendored* (`third_party/`):**
+  - **Dear ImGui** (núcleo + `imgui_impl_glfw.cpp` + `imgui_impl_opengl3.cpp`) e **`stb_image.h`** (para texturas PNG/JPG) podem ser baixados diretamente para `third_party/` do projeto ou reutilizados de uma pasta compartilhada.
+
 Linkagem típica do executável final no Linux:
 ```bash
 -lglfw -lGL -ldl -lpthread -lm

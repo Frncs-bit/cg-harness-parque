@@ -1,6 +1,6 @@
 # Regras do Workspace — Trabalho Final de Computação Gráfica (UFC 2026.2)
 
-Este repositório contém o harness de desenvolvimento, materiais teóricos e códigos de referência para o trabalho final de **Computação Gráfica** em **C++**.
+Este repositório contém o harness de desenvolvimento (regras e skills especializadas) para o trabalho final de **Computação Gráfica** em **C++**.
 
 ---
 
@@ -48,9 +48,9 @@ Ative a skill correspondente sempre que trabalhar em uma área específica:
 
 ---
 
-## 4. Índice dos Materiais de Referência (`material/`)
+## 4. Índice dos Materiais de Referência (`material/` — Opcional)
 
-Consulte os PDFs da disciplina quando houver dúvida sobre convenções matemáticas adotadas pelo professor:
+Se a pasta local `material/` estiver presente no workspace, consulte os PDFs da disciplina quando houver dúvida sobre convenções matemáticas adotadas pelo professor (caso contrário, as fórmulas completas já estão documentadas nas skills em `.agents/skills/`):
 
 - **Interseções Raio-Objeto:**
   - `material/Microsoft Word - 2019_IntersectionsWithRay.docx - 2019_01_IntersectionsWithRay.pdf`

@@ -19,7 +19,7 @@ Para suportar **todas as transformações** (escala não-uniforme, rotação arb
      $$O_l = M^{-1} \cdot (O_w, 1)^T, \qquad D_l = M^{-1} \cdot (D_w, 0)^T$$
    - **NÃO normalize $D_l$** (ou, se normalizar, reescale o $t$ encontrado de volta). Mantendo $D_l$ sem normalizar, o parâmetro $t$ encontrado no espaço local é **idêntico** ao $t$ no espaço do mundo!
    - Calcule o ponto de interseção no mundo: $P_w = O_w + t \cdot D_w$.
-   - Transforme a normal local $N_l$ para o mundo usando a matriz de normais (ver `material/2026_MatrizDeTransformaçãoDosVetoresNormais.pdf`):
+   - Transforme a normal local $N_l$ para o mundo usando a matriz de normais (referência opcional em `material/2026_MatrizDeTransformaçãoDosVetoresNormais.pdf`, se presente):
      $$N_w = \text{normalize}\!\left((M^{-1})^T \cdot N_l\right)$$
    - **Cuidado com Espelho (determinante negativo):** se $\det(M) < 0$, a orientação da superfície se inverte; verifique se $N_w \cdot D_w > 0$ e, quando apropriado para objetos fechados atingidos por fora, ajuste o sinal da normal (`if (N_w.dot(D_w) > 0) N_w = -N_w;` ou multiplique por $\text{sign}(\det(M))$ em malhas).
 - **Evite o anti-padrão de transformação *baked*:** não aplique `M` diretamente em atributos geométricos (`centro = M * centro`, `eixo = M * eixo`), pois isso quebra escala não-uniforme e cisalhamento em esferas/cilindros/cones e costuma gerar bugs ao esquecer de recalcular matrizes auxiliares ou inverter normais corretamente. Use sempre o fluxo via `invModelMatrix`.
@@ -57,7 +57,7 @@ Seja $k = R / H$ (então $x^2 + z^2 = k^2 (H - y)^2$):
 2. **Base circular ($y = 0$):** se $|D_y| > \epsilon$, $t = -O_y / D_y$; válido se $P_x^2 + P_z^2 \le R^2$. Normal: $(0, -1, 0)$.
 
 ### 2.4 Malha Triangular (Triângulo $V_0, V_1, V_2$)
-- Use **Möller–Trumbore** ou interseção raio-plano + coordenadas baricêntricas (conforme `material/Microsoft Word - 2022_ValidacaoIntersecaoPontoFaceTriangular.docx - 2022_ValidacaoIntersecaoPontoFaceTriangular.pdf`).
+- Use **Möller–Trumbore** ou interseção raio-plano + coordenadas baricêntricas (referência opcional em `material/Microsoft Word - 2022_ValidacaoIntersecaoPontoFaceTriangular.docx - 2022_ValidacaoIntersecaoPontoFaceTriangular.pdf`, se presente).
 - Envolva cada malha em uma **AABB (Bounding Box)** local para descartar rapidamente raios que não interceptam a caixa antes de iterar pelos triângulos.
 - Normal da face: $\text{normalize}((V_1 - V_0) \times (V_2 - V_0))$ (ou interpolação baricêntrica das normais dos vértices para *smooth shading*).
 
@@ -94,7 +94,7 @@ Dado um plano passando por um ponto $P_0$ com normal unitária $\mathbf{n} = (n_
 
 ### 3.3 Rotação em Eixo Arbitrário via Quatérnios (Obrigatório)
 Para rotacionar um ponto em torno de um eixo unitário $\mathbf{u}$ passando por $P_0$ por um ângulo $\theta$:
-- Construa o quatérnio unitário $q = \left(\cos\frac{\theta}{2},\; \mathbf{u}\sin\frac{\theta}{2}\right)$ (ver `material/Microsoft Word - 2019_04_RotationUsingQuaternions.docx - 2019_04_RotationUsingQuaternions.pdf`).
+- Construa o quatérnio unitário $q = \left(\cos\frac{\theta}{2},\; \mathbf{u}\sin\frac{\theta}{2}\right)$ (referência opcional em `material/Microsoft Word - 2019_04_RotationUsingQuaternions.docx - 2019_04_RotationUsingQuaternions.pdf`, se presente).
 - Converta $q = (w, x, y, z)$ para a matriz $4\times4$ de rotação $R(q)$ e componha:
   $$M_{\text{rot}} = T(P_0) \cdot R(q) \cdot T(-P_0)$$
 - O mesmo padrão $T(P_0) \cdot M_{\text{local}} \cdot T(-P_0)$ aplica-se a qualquer rotação, escala ou cisalhamento em torno de um pivô arbitrário $P_0$ (ex.: articulação de hastes e galhos).

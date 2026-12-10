@@ -9,7 +9,7 @@ description: >-
 
 # Checklist e Auditoria de Requisitos (CG UFC 2026.2)
 
-Use esta skill para verificar se o projeto atende a todos os itens obrigatórios e bônus definidos em `requisitos`.
+Use esta skill para verificar se o projeto atende a todos os itens obrigatórios e bônus do trabalho (espelhados abaixo a partir do arquivo `requisitos`, caso esteja presente no workspace).
 
 ## 1. Matriz de Requisitos e Pontuação
 
@@ -76,7 +76,9 @@ Sempre que modificar a cena ou adicionar objetos/transformações, valide:
 
 ---
 
-## 3. Referência Rápida aos PDFs de `material/`
+## 3. Referência Rápida aos PDFs de `material/` (Opcional)
+
+Se a pasta `material/` estiver disponível localmente no workspace:
 
 - Interseções raio-esfera/cilindro/cone: `material/Microsoft Word - 2019_IntersectionsWithRay.docx - 2019_01_IntersectionsWithRay.pdf`
 - Validação ponto-triângulo: `material/Microsoft Word - 2022_ValidacaoIntersecaoPontoFaceTriangular.docx - 2022_ValidacaoIntersecaoPontoFaceTriangular.pdf`
