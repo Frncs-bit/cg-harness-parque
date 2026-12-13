@@ -113,24 +113,41 @@ public:
 
 ---
 
-## 3. Ciclo de Vida Seguro de GLFW + Dear ImGui
+## 3. Ciclo de Vida Seguro de GLFW + Dear ImGui (Vendorizado em `third_party/imgui/`)
+
+O harness já disponibiliza o **Dear ImGui** vendorizado em `harness/third_party/imgui/` com os backends `imgui_impl_glfw` e `imgui_impl_opengl2` (**zero dependência de GLAD/GLEW**, compilando diretamente com `-lglfw -lGL`). **Sempre** inclua os `.cpp` do ImGui no `Makefile` (`APP_SRCS`, mantendo `TEST_SRCS` *headless*).
 
 Siga exatamente esta ordem de inicialização e encerramento (ordem inversa na saída):
 
 1. `glfwInit()` + `glfwSetErrorCallback(...)`
-2. `glfwCreateWindow(...)` + `glfwMakeContextCurrent(window)` + `glfwSwapInterval(1)` *(vsync evita 100% de CPU/GPU à toa)*
+2. `glfwCreateWindow(...)` + `glfwMakeContextCurrent(window)` + `glfwSwapInterval(1)` *(vsync + `glfwWaitEventsTimeout(0.05)` evita 100% de CPU/GPU à toa)*
 3. `IMGUI_CHECKVERSION(); ImGui::CreateContext();`
 4. `ImGui_ImplGlfw_InitForOpenGL(window, true);`
-5. `ImGui_ImplOpenGL3_Init("#version 130");` *(ou versão compatível com o contexto criado)*
+5. `ImGui_ImplOpenGL2_Init();`
 6. Criar `GLTexture2D` (RAII)
 7. Loop principal (`while (!glfwWindowShouldClose(window))`)
 8. **Encerramento (ordem obrigatória):**
    - `fbTex.reset();` (destruir todos os recursos GL)
-   - `ImGui_ImplOpenGL3_Shutdown();`
+   - `ImGui_ImplOpenGL2_Shutdown();`
    - `ImGui_ImplGlfw_Shutdown();`
    - `ImGui::DestroyContext();`
    - `glfwDestroyWindow(window);`
    - `glfwTerminate();`
+
+### 3.1 Interface Gráfica Padronizada Obrigatória (`Painel de Controle`)
+Para garantir **estilo, fontes, textos, caixas e funcionalidades 100% reproduzíveis** em qualquer projeto gerado com este harness, **NÃO reescreva `GLDisplay.h` / `GLDisplay.cpp` do zero**: instale sempre os arquivos canônicos mantidos nesta skill executando:
+
+```bash
+bash .agents/skills/cg-opengl-ui/scripts/install_standard_ui.sh <pasta-do-projeto>
+```
+
+Consulte a especificação completa do layout, paleta *Dark Slate*, textos e contrato de API em [ui-standard.md](./references/ui-standard.md) (e os arquivos fonte canônicos em [GLDisplay.h](./references/GLDisplay.h) e [GLDisplay.cpp](./references/GLDisplay.cpp)).
+
+O `"Painel de Controle"` padronizado já entrega automaticamente:
+1. **Câmera:** inputs numéricos exatos para `Eye`, `At`, `Up` (com checkbox *"Tratar Up como Ponto (`UpPoint - Eye`)"*), distância focal `d`, janela `xmin/xmax/ymin/ymax`, botões `Aplicar Camera`, `Zoom In/Out`, `Reset` e `Salvar Imagem (.ppm)`.
+2. **Projeções:** Perspectiva / Ortográfica / Oblíqua, presets `1/2/3 Pontos de Fuga`, e controles de Oblíqua (`L` com presets Cabinet `0.5` / Cavalier `1.0` e ângulo `alpha`).
+3. **Iluminação:** toggles e edição de Ambiente, Pontual, Spot (`cosCutoff`, `exponent`) e Direcional.
+4. **Pick & Transformações ao Vivo:** exibição de `Raiz`, `Componente`, `Ponto 3D`, `AABB min` e status `1o Octante: OK` / alerta, com aplicação em tempo real (em torno do centro $T(C)\cdot M\cdot T(-C)$) de Translação, Escala, Rotação X/Y/Z, Rotação em Eixo Arbitrário (Quatérnio), Cisalhamento e Espelho em Plano Arbitrário.
 
 ---
 

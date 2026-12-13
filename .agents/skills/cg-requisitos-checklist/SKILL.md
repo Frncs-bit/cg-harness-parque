@@ -71,7 +71,10 @@ Sempre que modificar a cena ou adicionar objetos/transformações, valide:
      ```
    - Atenção especial após **espelhamento**, **rotação** ou **cisalhamento**: garanta que a transformação resultante não empurre vértices para coordenadas $\le 0$.
    - **Planos de cenário (chão/paredes):** nunca use planos infinitos passando por `(0, 0, 0)` nem apoie objetos exatamente em `y = 0.0f`; use planos finitos (ou placas com espessura) deslocados para $x, y, z > 0$ (ex.: piso em `y >= 0.1f`).
-2. **Estabilidade de Apresentação (1 Hora):**
+2. **Cobertura Real de Transformações Bônus e GUI (Obrigatório antes de concluir):**
+   - Confirme que `Scene.h` **instancia** pelo menos 1 objeto usando `Mat4::shear(...)` e pelo menos 1 objeto usando `Mat4::mirrorPlane(...)`, ambos passando no teste do 1º octante (não basta apenas implementar as funções em `Math.h`).
+   - Confirme que o `Makefile` compila e vincula o **Dear ImGui** (`../third_party/imgui/`) e que o painel permite editar `Eye/At/Up/UpPoint/d/janela`, projeções, luzes e aplicar transformações ao objeto selecionado via Pick em tempo real.
+3. **Estabilidade de Apresentação (1 Hora):**
    - Verifique na skill `cg-opengl-ui` que todos os controles de câmera, presets de pontos de fuga, pick e alternância de projeções funcionam repetidamente sem aumento de consumo de RAM ou VRAM.
 
 ---

@@ -7,11 +7,11 @@ Este repositório contém o harness de desenvolvimento (regras e skills especial
 ## 1. Arquitetura Oficial (Hipótese A)
 
 - **Motor de Renderização:** **CPU Ray Casting em C++17** (paralelizável com OpenMP / `std::thread`).
-- **Camada Gráfica e Janela:** **OpenGL + GLFW** usados exclusivamente para:
-  1. Exibir o `Framebuffer` da CPU via textura 2D (`glTexSubImage2D` em quad fullscreen — sem recriar textura a cada frame).
-  2. Renderizar a interface gráfica (**Dear ImGui**) para controle interativo de câmera, projeções, luzes, materiais e transformações.
-  3. Capturar eventos de mouse/teclado para a função de **Pick** e navegação.
-- **NÃO substituir o Ray Casting por rasterização OpenGL:** o Requisito 6 exige imagem gerada por **ray casting** com resolução mínima de **500×500 pixels**.
+- **Camada Gráfica e Janela:** **OpenGL + GLFW + Dear ImGui** (vendorizado em `third_party/imgui/` com `imgui_impl_glfw` + `imgui_impl_opengl2`, sem dependência de GLAD) usados exclusivamente para:
+  1. Exibir o `Framebuffer` da CPU via textura 2D (`glTexSubImage2D` exibida em `ImGui::Image` — sem recriar textura a cada frame).
+  2. Renderizar obrigatoriamente a interface gráfica padronizada (**Dear ImGui — `"Painel de Controle"`**, bônus 5.2), instalada de forma reproduzível via `bash .agents/skills/cg-opengl-ui/scripts/install_standard_ui.sh <pasta-do-projeto>` (ver `.agents/skills/cg-opengl-ui/references/ui-standard.md`).
+  3. Capturar eventos de mouse/teclado para a função de **Pick** e navegação (`!ImGui::GetIO().WantCaptureKeyboard`).
+- **NÃO omitir o Dear ImGui** em favor de GLFW puro e **NÃO substituir o Ray Casting por rasterização OpenGL:** o Requisito 6 exige imagem gerada por **ray casting** com resolução mínima de **500×500 pixels**.
 
 ---
 

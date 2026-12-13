@@ -96,3 +96,11 @@ Além da edição direta de `Eye`, `At` e `Up` na UI, implemente movimentos incr
   - `moveForward(step)`: `eye += (-w) * step; at += (-w) * step;` (`W` / `S`)
 - **Rotação (`yaw`, `pitch`, `roll`) via Quatérnio:** rotacione a base `(u, v, -w)` em torno de `v` (`yaw`, setas Esq/Dir), `u` (`pitch`, setas Cima/Baixo) e `-w` (`roll`, `Z` / `C`), atualizando `at = eye - w * dist` e `up = v`.
 - **Re-ortonormalização obrigatória:** após cada rotação incremental, recalcule `w = w.normalized()`, `u = v.cross(w).normalized()`, `v = w.cross(u).normalized()` para impedir deriva numérica (*drift*) ao longo de 1 hora de uso contínuo.
+
+---
+
+## 6. API Obrigatória para Pedidos ao Vivo na Prova (`Camera.h` + CLI)
+
+Para responder instantaneamente quando o professor definir novos parâmetros de câmera e pedir uma nova imagem:
+- **Em `Camera.h`:** exponha obrigatoriamente `lookAt(eye, at, up)`, `lookAtUpPoint(eye, at, upPoint)` (que calcula `upVec = upPoint - eye`), `setFocalDistance(float d)`, `setWindow(xmin, xmax, ymin, ymax)`, `setObliqueParams(float L, float alphaRad)`, `setProjection(ProjectionType type, bool resetWindow = true)` e todos os getters correspondentes.
+- **Em `main.cpp`:** suporte flags de linha de comando (`--headless <out.ppm>`, `--res <W> <H>`, `--eye`, `--at`, `--up` / `--up-point`, `--d`, `--window`, `--proj`, `--oblique`) permitindo gerar novas imagens sem recompilar, além dos controles equivalentes no painel Dear ImGui.
