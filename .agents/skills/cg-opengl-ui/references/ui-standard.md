@@ -38,7 +38,7 @@ bash .agents/skills/cg-opengl-ui/scripts/install_standard_ui.sh <pasta-do-projet
    - Na Oblíqua: `Fator L`, `Angulo alpha (graus)`, botões `Cabinet (0.5, 45)` e `Cavalier (1.0, 45)`.
 4. **`3. Iluminacao (Phong + Sombras)`**:
    - `Ambiente` (`ColorEdit3`), `Luz Pontual (F1)` + posição, `Luz Spot (F2)` + posição/`cosCutoff`/`Expoente`, `Luz Direcional (F3)` + direção.
-5. **`4. Pick e Transformacoes ao Vivo`** *(aberta por padrão)*:
+5. **`4. Pick e Transformacoes`** *(aberta por padrão)*:
    - Exibe `Raiz`, `Componente`, `Ponto 3D`, `AABB min` e status **`1o Octante: OK`** (verde) ou **`ALERTA: fora do 1o Octante!`** (vermelho).
    - Controles e botões: `Aplicar Translacao`, `Aplicar Escala`, `Aplicar Rotacao X/Y/Z`, `Aplicar Rotacao Quaternio`, `Aplicar Cisalhamento`, `Aplicar Espelho Plano`.
 

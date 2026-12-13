@@ -501,8 +501,8 @@ int GLDisplay::runInteractive(Scene& scene,
                 }
             }
 
-            // 4. Pick e Transformações ao Vivo
-            if (ImGui::CollapsingHeader("4. Pick e Transformacoes ao Vivo", ImGuiTreeNodeFlags_DefaultOpen)) {
+            // 4. Pick e Transformações
+            if (ImGui::CollapsingHeader("4. Pick e Transformacoes", ImGuiTreeNodeFlags_DefaultOpen)) {
                 Object* selObj = scene.findMutableRoot(ui.selectedRoot);
                 if (!selObj) {
                     ImGui::TextWrapped("Clique com o botao esquerdo sobre um objeto na imagem para seleciona-lo via Pick.");
