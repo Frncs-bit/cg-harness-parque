@@ -1,7 +1,5 @@
 /codigos/*
 /material/*
-/teste-disco/*
-/teste-parque/*
 requisitos
 
 # Artefatos de build e runtime do teste-parede
@@ -10,3 +8,19 @@ requisitos
 /teste-parede/test_wall
 /teste-parede/imgui.ini
 /teste-parede/*.ppm
+
+# Artefatos de build e runtime do teste-disco
+/teste-disco/teste_disco
+/teste-disco/teste_disco_debug
+/teste-disco/test_disco
+/teste-disco/imgui.ini
+/teste-disco/*.ppm
+/teste-disco/preview.png
+
+# Artefatos de build e runtime do teste-parque
+/teste-parque/teste_parque
+/teste-parque/teste_parque_debug
+/teste-parque/test_parque
+/teste-parque/imgui.ini
+/teste-parque/*.ppm
+/teste-parque/preview.png
