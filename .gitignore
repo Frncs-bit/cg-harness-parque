@@ -3,3 +3,10 @@
 /teste-disco/*
 /teste-parque/*
 requisitos
+
+# Artefatos de build e runtime do teste-parede
+/teste-parede/teste_parede
+/teste-parede/teste_parede_debug
+/teste-parede/test_wall
+/teste-parede/imgui.ini
+/teste-parede/*.ppm
