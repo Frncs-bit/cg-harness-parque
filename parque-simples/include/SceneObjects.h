@@ -12,6 +12,7 @@ struct Material {
     Color ka{0.25f, 0.25f, 0.25f};
     Color kd{0.80f, 0.80f, 0.80f};
     Color ks{0.25f, 0.25f, 0.25f};
+    Color emissive{0.0f, 0.0f, 0.0f};
     float shininess = 32.0f;
     std::shared_ptr<Texture> texture;
     float tileScale = 1.0f;

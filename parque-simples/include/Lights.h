@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Math.h"
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -22,7 +23,10 @@ struct SpotLight {
         Vec3 fromLight = (point - position).normalized();
         float cosGamma = fromLight.dot(direction.normalized());
         if (cosGamma < cosCutoff) return 0.0f;
-        return std::pow(cosGamma, exponent);
+        // Penumbra suave na borda do cone para evitar anel duro na grama
+        float edge = std::min(1.0f, (cosGamma - cosCutoff) / 0.08f);
+        float smoothEdge = edge * edge * (3.0f - 2.0f * edge);
+        return std::pow(cosGamma, exponent) * smoothEdge;
     }
 };
 

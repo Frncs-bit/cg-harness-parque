@@ -47,11 +47,9 @@ void Renderer::render(const Scene& scene,
             Ray ray = camSnapshot.generateRay(px, py, width, height);
             HitRecord hit;
             if (!scene.closestHit(ray, 1e-4f, std::numeric_limits<float>::infinity(), hit)) {
-                // Degradê de céu de entardecer (horizonte âmbar suave -> azul profundo no topo)
-                float tSky = std::clamp(0.5f * (ray.dir.y + 0.18f), 0.0f, 1.0f);
-                Color horizon{0.42f, 0.48f, 0.62f};
-                Color zenith{0.10f, 0.16f, 0.30f};
-                Color sky = horizon * (1.0f - tSky) + zenith * tSky;
+                // Degradê de céu dinâmico conforme a hora do dia
+                float tSky = std::clamp(0.55f * (ray.dir.y + 0.16f), 0.0f, 1.0f);
+                Color sky = scene.skyHorizon * (1.0f - tSky) + scene.skyZenith * tSky;
                 fb.setPixel(px, py, sky);
                 continue;
             }
@@ -60,15 +58,19 @@ void Renderer::render(const Scene& scene,
             Color texDiff = mat.diffuseAt(hit.u, hit.v);
             Vec3 V = (-ray.dir).normalized();
 
-            // Componente ambiente (modulada pela textura sem zerar ka)
+            // Componente ambiente (modulada pela textura sem zerar ka) + emissão (globo do poste)
             Color finalColor = (mat.ka * texDiff) * scene.ambientLight;
+            if (scene.lampActive()) {
+                finalColor = finalColor + mat.emissive;
+            }
 
-            // Luz Pontual
+            // Luz Pontual com atenuação suave por distância
             if (scene.pointLight.enabled) {
                 Vec3 toL = scene.pointLight.position - hit.point;
                 float dist = toL.length();
+                float atten = 1.0f / (1.0f + 0.035f * dist + 0.008f * dist * dist);
                 finalColor = finalColor + shadeLight(
-                    scene, hit, V, texDiff, toL / dist, dist, scene.pointLight.intensity);
+                    scene, hit, V, texDiff, toL / dist, dist, scene.pointLight.intensity * atten);
             }
 
             // Luz Spot (verifica cone antes de disparar shadow ray)
@@ -77,9 +79,10 @@ void Renderer::render(const Scene& scene,
                 if (spotFactor > 1e-4f) {
                     Vec3 toL = scene.spotLight.position - hit.point;
                     float dist = toL.length();
+                    float atten = 1.0f / (1.0f + 0.02f * dist + 0.004f * dist * dist);
                     finalColor = finalColor + shadeLight(
                         scene, hit, V, texDiff, toL / dist, dist,
-                        scene.spotLight.intensity * spotFactor);
+                        scene.spotLight.intensity * (spotFactor * atten));
                 }
             }
 

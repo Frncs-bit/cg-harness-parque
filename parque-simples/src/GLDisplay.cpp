@@ -197,6 +197,23 @@ bool handleKeyboardShortcuts(Camera& cam, Scene& scene, UIState& ui,
         std::cout << "[Luz Direcional] " << (scene.dirLight.enabled ? "ON" : "OFF") << "\n";
         changed = true;
     }
+    if (ImGui::IsKeyPressed(ImGuiKey_L, false)) {
+        bool nextOn = !scene.lampActive();
+        scene.pointLight.enabled = nextOn;
+        scene.spotLight.enabled = nextOn;
+        ui.statusMsg = nextOn ? "Poste ligado." : "Poste desligado.";
+        changed = true;
+    }
+    if (ImGui::IsKeyPressed(ImGuiKey_T, false)) {
+        float nextHour = (scene.timeOfDay < 14.0f) ? 17.8f
+                       : (scene.timeOfDay < 19.5f) ? 21.0f
+                                                   : 10.0f;
+        scene.applyTimeOfDay(nextHour);
+        ui.statusMsg = (nextHour < 14.0f) ? "Atmosfera: Manha"
+                     : (nextHour < 19.5f) ? "Atmosfera: Entardecer"
+                                          : "Atmosfera: Noite";
+        changed = true;
+    }
 
     if (ImGui::IsKeyPressed(ImGuiKey_R, false)) {
         applyPreset(cam, presets.defaultCam, initD, initXmin, initXmax, initYmin, initYmax);
@@ -454,7 +471,39 @@ int GLDisplay::runInteractive(Scene& scene,
             }
 
             // 3. Iluminação
-            if (ImGui::CollapsingHeader("3. Iluminacao (Phong + Sombras)")) {
+            if (ImGui::CollapsingHeader("3. Iluminacao (Phong + Sombras)", ImGuiTreeNodeFlags_DefaultOpen)) {
+                ImGui::Text("Atmosfera do Parque (T = alternar, L = poste):");
+                if (ImGui::SliderFloat("Hora do Dia", &scene.timeOfDay, 6.0f, 22.0f, "%.1fh")) {
+                    scene.applyTimeOfDay(scene.timeOfDay);
+                    needsRerender = true;
+                }
+                if (ImGui::Button("Manha")) {
+                    scene.applyTimeOfDay(10.0f);
+                    ui.statusMsg = "Atmosfera: Manha";
+                    needsRerender = true;
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("Entardecer")) {
+                    scene.applyTimeOfDay(17.8f);
+                    ui.statusMsg = "Atmosfera: Entardecer";
+                    needsRerender = true;
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("Noite")) {
+                    scene.applyTimeOfDay(21.0f);
+                    ui.statusMsg = "Atmosfera: Noite";
+                    needsRerender = true;
+                }
+                ImGui::SameLine();
+                if (ImGui::Button(scene.lampActive() ? "Poste: ON" : "Poste: OFF")) {
+                    bool nextOn = !scene.lampActive();
+                    scene.pointLight.enabled = nextOn;
+                    scene.spotLight.enabled = nextOn;
+                    ui.statusMsg = nextOn ? "Poste ligado." : "Poste desligado.";
+                    needsRerender = true;
+                }
+                ImGui::Separator();
+
                 float amb[3] = {scene.ambientLight.r, scene.ambientLight.g, scene.ambientLight.b};
                 if (ImGui::ColorEdit3("Ambiente", amb)) {
                     scene.ambientLight = {amb[0], amb[1], amb[2]};
@@ -503,6 +552,23 @@ int GLDisplay::runInteractive(Scene& scene,
 
             // 4. Pick e Transformações
             if (ImGui::CollapsingHeader("4. Pick e Transformacoes", ImGuiTreeNodeFlags_DefaultOpen)) {
+                // Seletor rápido de objetos (complementa o Pick por clique na imagem)
+                const char* previewName = ui.selectedRoot ? ui.selectedRootName.c_str() : "(Clique na cena ou escolha...)";
+                if (ImGui::BeginCombo("Objeto", previewName)) {
+                    for (const auto& obj : scene.objects) {
+                        bool isSel = (ui.selectedRoot == obj.get());
+                        if (ImGui::Selectable(obj->name().c_str(), isSel)) {
+                            ui.selectedRoot = obj.get();
+                            ui.selectedRootName = obj->name();
+                            ui.selectedPartName.clear();
+                            ui.hasPickPoint = false;
+                            needsRerender = true;
+                        }
+                        if (isSel) ImGui::SetItemDefaultFocus();
+                    }
+                    ImGui::EndCombo();
+                }
+
                 Object* selObj = scene.findMutableRoot(ui.selectedRoot);
                 if (!selObj) {
                     ImGui::TextWrapped("Clique com o botao esquerdo sobre um objeto na imagem para seleciona-lo via Pick.");
@@ -521,6 +587,18 @@ int GLDisplay::runInteractive(Scene& scene,
                         ImGui::TextColored(ImVec4(0.35f, 0.90f, 0.45f, 1.0f), "1o Octante: OK");
                     } else {
                         ImGui::TextColored(ImVec4(0.95f, 0.35f, 0.35f, 1.0f), "ALERTA: fora do 1o Octante!");
+                    }
+
+                    if (ImGui::Button("Focar Camera no Objeto")) {
+                        Vec3 c = b.center();
+                        Vec3 ext = b.max - b.min;
+                        float radius = std::max(0.6f, 0.5f * ext.length());
+                        Vec3 newEye{c.x + radius * 1.4f, std::max(1.2f, c.y + radius * 0.85f), c.z + radius * 2.1f};
+                        camera.setProjection(ProjectionType::Perspective, false);
+                        camera.lookAt(newEye, c, {0.0f, 1.0f, 0.0f});
+                        ui.syncFromCamera(camera);
+                        ui.statusMsg = "Camera focada em " + ui.selectedRootName;
+                        needsRerender = true;
                     }
 
                     auto applyAroundCenter = [&](const Mat4& M, const char* label) {

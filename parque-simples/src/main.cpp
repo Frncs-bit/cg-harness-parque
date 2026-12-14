@@ -29,6 +29,7 @@ struct CliOptions {
     bool hasWindow = false;   float xmin = -1.0f, xmax = 1.0f, ymin = -0.85f, ymax = 0.85f;
     bool hasProj = false;     ProjectionType proj = ProjectionType::Perspective;
     bool hasOblique = false;  float obliqueL = 0.5f, obliqueAlphaDeg = 45.0f;
+    bool hasHour = false;     float hour = 17.8f;
 };
 
 CliOptions parseArgs(int argc, char** argv) {
@@ -77,6 +78,9 @@ CliOptions parseArgs(int argc, char** argv) {
             o.obliqueL = std::strtof(argv[i + 1], nullptr);
             o.obliqueAlphaDeg = std::strtof(argv[i + 2], nullptr);
             i += 2;
+        } else if (arg == "--hour" && i + 1 < argc) {
+            o.hasHour = true;
+            o.hour = std::strtof(argv[++i], nullptr);
         }
     }
     return o;
@@ -106,6 +110,9 @@ int main(int argc, char** argv) {
 
     TextureCache texCache;
     Scene scene = Scene::buildSimpleParkScene(texCache);
+    if (cli.hasHour) {
+        scene.applyTimeOfDay(cli.hour);
+    }
 
     // Validação obrigatória do 1º octante (x > 0, y > 0, z > 0) para TODOS os objetos
     for (const auto& obj : scene.objects) {
@@ -167,6 +174,7 @@ int main(int argc, char** argv) {
               << "  WASD / QE  : mover camera | Setas / ZC : Yaw / Pitch / Roll\n"
               << "  + / -      : Zoom In / Out | 1/2/3 : 1, 2 e 3 Pontos de Fuga\n"
               << "  P / O / B  : Perspectiva / Ortografica / Obliqua | F1-F3 : Luzes\n"
+              << "  T / L      : Alternar Hora do Dia / Ligar-Desligar Poste\n"
               << "  Clique Esq : Pick hierarquico | R / ESC : Reset / Sair\n";
 
     return GLDisplay::runInteractive(scene, camera, renderer, fb, "Parque Simples - Ray Caster", presets);

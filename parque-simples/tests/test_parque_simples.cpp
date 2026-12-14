@@ -41,6 +41,46 @@ TEST(ParqueSimples, LampPostLightsUnoccludedTowardBenchAndPath) {
     EXPECT_FALSE(scene.anyHit(shadowRay, 1e-3f, dist - 1e-3f));
 }
 
+TEST(ParqueSimples, TimeOfDayMoodAndLampToggle) {
+    TextureCache cache;
+    Scene scene = Scene::buildSimpleParkScene(cache);
+
+    scene.applyTimeOfDay(10.0f); // Manhã
+    EXPECT_FALSE(scene.lampActive());
+    EXPECT_TRUE(scene.dirLight.enabled);
+    EXPECT_GT(scene.skyZenith.b, 0.6f);
+
+    scene.applyTimeOfDay(21.0f); // Noite
+    EXPECT_TRUE(scene.lampActive());
+    EXPECT_LT(scene.skyZenith.b, 0.2f);
+}
+
+TEST(ParqueSimples, PickFindsPlaygroundAndRemovedObjectsAbsent) {
+    TextureCache cache;
+    Scene scene = Scene::buildSimpleParkScene(cache);
+    Renderer renderer;
+
+    // Confirma que Chafariz, Passarinho e Bola foram removidos
+    for (const auto& obj : scene.objects) {
+        EXPECT_NE(obj->name(), "Chafariz Central");
+        EXPECT_NE(obj->name(), "Passarinho no Chafariz");
+        EXPECT_NE(obj->name(), "Bola no Gramado");
+    }
+
+    // Raio apontando direto para a Torre Principal do Parquinho Infantil (~(10.6, 1.8, 5.37))
+    HitRecord hit;
+    Ray toPlayground{{10.6f, 1.8f, 10.0f}, {0.0f, 0.0f, -1.0f}};
+    ASSERT_TRUE(scene.closestHit(toPlayground, 1e-4f, 100.0f, hit));
+    ASSERT_NE(hit.rootObject, nullptr);
+    EXPECT_EQ(hit.rootObject->name(), "Parquinho Infantil");
+
+    // Pick via câmera padrão deve atingir algum objeto da cena
+    Camera cam({10.6f, 3.2f, 20.6f}, {11.2f, 1.9f, 10.6f}, {0.0f, 1.0f, 0.0f},
+               1.7f, -1.0f, 1.0f, -0.85f, 0.85f);
+    HitRecord camHit;
+    EXPECT_TRUE(renderer.pick(scene, cam, 350, 350, 700, 600, camHit));
+}
+
 TEST(MathAndTransforms, NormalOrthogonalityUnderScaleAndShear) {
     Mat4 M = Mat4::shear(0.25f, 0.0f, 0.0f, 0.0f, 0.0f, 0.10f) * Mat4::scale(2.0f, 0.5f, 1.5f);
     Mat4 Nmat = M.inverseAffine().transposed();
