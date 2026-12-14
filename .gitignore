@@ -24,3 +24,12 @@ requisitos
 /teste-parque/imgui.ini
 /teste-parque/*.ppm
 /teste-parque/preview.png
+
+# Artefatos de build e runtime do parque-simples
+/parque-simples/parque_simples
+/parque-simples/parque_simples_debug
+/parque-simples/parque_simples_headless
+/parque-simples/test_parque_simples
+/parque-simples/imgui.ini
+/parque-simples/*.ppm
+/parque-simples/preview.png
